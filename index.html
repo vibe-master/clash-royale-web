@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Clash Royale — 皇室战争 3D 网页版</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+SC:wght@700;900&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-Cj5ZvGIF.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-U5i0dnxZ.css">
+</head>
+<body>
+  <div id="app">
+    <div id="game-shell">
+      <div id="canvas-wrap">
+        <canvas id="game-canvas"></canvas>
+        <div id="world-overlay"></div>
+
+        <!-- Top HUD -->
+        <div id="top-hud">
+          <div class="opponent-badge">
+            <div class="player-avatar red">👑</div>
+            <div class="player-meta">
+              <div class="player-name">皇家教官 AI</div>
+              <div class="player-clan">Royal Arena · Lv.11</div>
+            </div>
+          </div>
+
+          <div class="timer-box" id="timer-box">
+            <div class="timer-label" id="timer-label">剩余时间</div>
+            <div class="timer-value" id="timer-value">3:00</div>
+            <div class="elixir-mult-badge hidden" id="elixir-mult-badge">2x 圣水</div>
+          </div>
+
+          <div class="top-right-controls">
+            <div class="crown-scoreboard">
+              <div class="crown-pill blue"><span class="crown-ico">👑</span><span id="blue-crowns">0</span></div>
+              <span class="crown-vs">:</span>
+              <div class="crown-pill red"><span class="crown-ico">👑</span><span id="red-crowns">0</span></div>
+            </div>
+            <button id="mute-btn" class="icon-btn" title="音效开关">🔊</button>
+          </div>
+        </div>
+
+        <!-- Center Event Banner (2x Elixir, Overtime, Tiebreaker, Countdown) -->
+        <div id="banner-layer">
+          <div id="center-banner" class="center-banner hidden"></div>
+          <div id="countdown-num" class="countdown-num hidden"></div>
+        </div>
+
+        <!-- Floating Drag Ghost -->
+        <div id="drag-ghost" class="drag-ghost hidden"></div>
+      </div>
+
+      <!-- Start Match Overlay (full shell height, never clipped) -->
+      <div id="start-overlay" class="modal-overlay">
+        <div class="royal-modal start-modal">
+          <div class="modal-crest">⚔️</div>
+          <h1 class="modal-title">CLASH ROYALE</h1>
+          <div class="modal-subtitle">皇室战争 · 3D 经典竞技场</div>
+          <div class="deck-preview-title">你的经典卡组（均费 3.6）</div>
+          <div class="deck-preview-grid" id="start-deck-preview"></div>
+          <div class="match-rules-pills">
+            <span>⏱️ 3分钟对战 + 突然死亡加时</span>
+            <span>💧 1x / 2x / 3x 圣水倍率</span>
+            <span>🏰 国王塔激活 & 决胜时刻</span>
+            <span>🤖 战术级 AI 对手</span>
+          </div>
+          <button id="start-battle-btn" class="royal-btn primary-btn">
+            <span>⚔️ 开始对战</span>
+          </button>
+          <div class="controls-hint">拖拽卡牌或点击卡牌再点击战场出牌 · 支持快捷键 1-4</div>
+        </div>
+      </div>
+
+      <!-- End Match Overlay -->
+      <div id="end-overlay" class="modal-overlay hidden">
+        <div class="royal-modal end-modal">
+          <div class="end-crown-row" id="end-crown-row">
+            <div class="end-crown" id="end-c1">👑</div>
+            <div class="end-crown big" id="end-c2">👑</div>
+            <div class="end-crown" id="end-c3">👑</div>
+          </div>
+          <h2 class="end-result-title" id="end-result-title">VICTORY!</h2>
+          <div class="end-result-sub" id="end-result-sub">三冠完胜！</div>
+          <div class="end-score-bar">
+            <div class="end-side blue">
+              <div class="end-side-name">你</div>
+              <div class="end-side-crowns" id="end-blue-crowns">3 👑</div>
+            </div>
+            <div class="end-vs">VS</div>
+            <div class="end-side red">
+              <div class="end-side-name">皇家教官 AI</div>
+              <div class="end-side-crowns" id="end-red-crowns">0 👑</div>
+            </div>
+          </div>
+          <div class="end-stats-grid" id="end-stats-grid"></div>
+          <div class="end-actions">
+            <button id="rematch-btn" class="royal-btn primary-btn">🔄 再来一局</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Clash Royale Dock: Next Card + 4 Hand Cards + Elixir Bar -->
+      <div id="bottom-dock">
+        <div class="deck-row">
+          <div class="next-slot">
+            <div class="next-label">下一张</div>
+            <div id="next-card-el" class="card-slot mini"></div>
+          </div>
+          <div class="hand-slots" id="hand-slots"></div>
+        </div>
+        <div class="elixir-row">
+          <div class="elixir-drop-badge">
+            <span class="elixir-drop-icon">💧</span>
+            <span id="elixir-count">5</span>
+          </div>
+          <div class="elixir-bar-track">
+            <div class="elixir-bar-fill" id="elixir-bar-fill"></div>
+            <div class="elixir-pips">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="elixir-rate-tag" id="elixir-rate-tag">1x</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
